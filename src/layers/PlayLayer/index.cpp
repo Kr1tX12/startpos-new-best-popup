@@ -8,12 +8,13 @@ bool SNBPlayLayer::init(GJGameLevel *level, bool useReplay, bool dontCreateObjec
     if (!PlayLayer::init(level, useReplay, dontCreateObjects))
         return false;
 
-    auto levelData = DeathTracker::getFullLevelData(Utils::getLevelID(this->m_level));
-    if (levelData) {
-        m_fields->m_actualBestRuns = levelData->bestRuns;
-    }
-
     Settings::load();
+    if (m_isPlatformer || !Settings::modEnabled)
+        return true;
+
+    auto levelData = DeathTracker::getFullLevelData(Utils::getLevelID(this->m_level));
+
+    m_fields->m_actualBestRuns = levelData.bestRuns;
 
     return true;
 };
@@ -28,6 +29,9 @@ void SNBPlayLayer::resetLevel() {
         return;
 
     PlayLayer::resetLevel();
+
+    if (m_isPlatformer || !Settings::modEnabled)
+        return;
 
     m_fields->realTimeHistory.clear();
     m_fields->gameTimeHistory.clear();
@@ -45,6 +49,9 @@ void SNBPlayLayer::resetLevel() {
 void SNBPlayLayer::destroyPlayer(PlayerObject *player, GameObject *object) {
     PlayLayer::destroyPlayer(player, object);
 
+    if (m_isPlatformer || !Settings::modEnabled)
+        return;
+
     m_fields->realTimeHistory.clear();
     m_fields->gameTimeHistory.clear();
     m_fields->rollingRealSum = 0;
@@ -59,19 +66,21 @@ void SNBPlayLayer::destroyPlayer(PlayerObject *player, GameObject *object) {
         return;
     }
 
-    if (m_fields->m_noclipDetected || m_fields->m_speedhackDetected || m_isIgnoreDamageEnabled || m_ignoreDamage)
-        return;
-
-    if (m_isPlatformer || !player->m_isDead || m_fields->m_from == 0) {
+    if (isCheating() || !player->m_isDead || m_fields->m_from == 0 || (m_isPracticeMode && !Settings::showInPractice)) {
         return;
     }
+
+    int to = std::floor(Utils::getActualProgress(this));
+
+    int runLength = to - m_fields->m_from;
+
+    if (runLength < Settings::minimumRequired)
+        return;
 
     bool autoRetry = GameManager::get()->getGameVariable("0026");
 
     if (!autoRetry)
         return;
-
-    int to = std::floor(Utils::getActualProgress(this));
 
     bool isBestRun = to > m_fields->m_actualBestRuns[m_fields->m_from];
 
@@ -90,10 +99,7 @@ void SNBPlayLayer::destroyPlayer(PlayerObject *player, GameObject *object) {
 
     this->addChild(popupContainer, 10);
 
-    auto labelText = fmt::format(
-        fmt::runtime(Settings::labelTemplate),
-        fmt::arg("from", m_fields->m_from),
-        fmt::arg("to", to));
+    auto labelText = Utils::formatLabel(m_fields->m_from, to);
 
     auto label = CCLabelBMFont::create(labelText.c_str(), "bigFont.fnt");
     label->setAnchorPoint({0.5, 1});
@@ -122,8 +128,21 @@ void SNBPlayLayer::destroyPlayer(PlayerObject *player, GameObject *object) {
     popupContainer->runAction(sequence);
 };
 
-// copied speedhack noclip detection from death tracker чтобы всё совпадало
+void SNBPlayLayer::levelComplete() {
+    PlayLayer::levelComplete();
 
+    if (m_isPlatformer || !Settings::modEnabled || isCheating())
+        return;
+
+    m_fields->m_actualBestRuns[m_fields->m_from] = 100;
+    // специальный попап добавить мб
+}
+
+bool SNBPlayLayer::isCheating() {
+    return m_fields->m_noclipDetected || m_fields->m_speedhackDetected || m_isIgnoreDamageEnabled || m_ignoreDamage;
+}
+
+// скопировал с дез трекера чтобы всё совпадало
 void SNBPlayLayer::startGame() {
     PlayLayer::startGame();
 
@@ -131,7 +150,9 @@ void SNBPlayLayer::startGame() {
 }
 
 void SNBPlayLayer::postUpdate(float dt) {
-    checkDelta(dt);
+    if (!m_isPlatformer && Settings::modEnabled) {
+        checkDelta(dt);
+    }
     PlayLayer::postUpdate(dt);
 }
 
@@ -184,6 +205,9 @@ void SNBPlayLayer::checkDelta(float delta) {
 
 void SNBPlayLayer::updateTimeWarp(float timeWarp) {
     PlayLayer::updateTimeWarp(timeWarp);
+
+    if (m_isPlatformer || !Settings::modEnabled)
+        return;
 
     m_fields->currentTimeWarp = timeWarp;
 

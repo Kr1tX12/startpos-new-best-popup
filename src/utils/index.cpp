@@ -14,26 +14,40 @@ float Utils::getActualProgress(GJBaseGameLayer *game) {
 };
 
 std::string Utils::getLevelID(GJGameLevel *level) {
-    auto levelID = std::to_string(level->m_levelID.value());
-
-    switch (level->m_levelType) {
-    case GJLevelType::Default:
-    case GJLevelType::SearchResult:
-    case GJLevelType::Saved:
-        if (level->m_dailyID > 0)
-            return levelID + "-daily";
-        else if (level->m_gauntletLevel)
-            return levelID + "-gauntlet";
-
-        return levelID;
-    case GJLevelType::Editor: {
+    if (level->m_levelType == GJLevelType::Editor) {
         const auto editorID = std::to_string(EditorIDs::getID(level));
 
         return editorID + "-editor";
     }
-    case GJLevelType::Main:
+
+    auto levelID = std::to_string(level->m_levelID.value());
+
+    if (level->m_levelType == GJLevelType::Main) {
         return levelID + "-local";
     }
 
+    if (level->m_dailyID > 0)
+        return levelID + "-daily";
+    else if (level->m_gauntletLevel)
+        return levelID + "-gauntlet";
+
     return levelID;
 };
+
+void Utils::replace(std::string &str, std::string key, std::string value) {
+    size_t pos = 0;
+
+    while ((pos = str.find(key, pos)) != std::string::npos) {
+        str.replace(pos, key.size(), value);
+        pos += value.size();
+    }
+}
+
+std::string Utils::formatLabel(int from, int to) {
+    auto result = Settings::labelTemplate;
+
+    replace(result, "{from}", std::to_string(from));
+    replace(result, "{to}", std::to_string(to));
+
+    return result;
+}

@@ -12,7 +12,7 @@
   "developer": "kr1tx",
   "description": "Shows a NEW BEST popup from startposes",
   "links": {
-    "source": "https://github.com"
+    "source": "https://github.com/Kr1tX12/startpos-new-best-popup"
   },
   "dependencies": {
     "geode.node-ids": ">=v1.23.3",
@@ -20,15 +20,28 @@
     "elohmrow.death_tracker": ">=3.0.9"
   },
   "settings": {
+    "mod-enabled": {
+      "type": "bool",
+      "name": "Enabled",
+      "default": true
+    },
+    "minimum-required": {
+      "type": "int",
+      "name": "Minimum run length to show popup",
+      "default": 1,
+      "min": 0,
+      "max": 100
+    },
     "label-template": {
       "type": "string",
       "name": "Label template",
       "default": "{from}%-{to}%",
+      "description": "Placeholders: {from} and {to}",
       "filter": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-=[];',./`\\~!@#$%^&*()_+{}:\"<>?| "
     },
     "popup-duration": {
       "type": "float",
-      "name": "Popup duration",
+      "name": "Popup duration (seconds)",
       "min": 0,
       "max": 5,
       "default": 0.3,
@@ -39,6 +52,11 @@
         "slider-step": 0.05,
         "input": true
       }
+    },
+    "show-in-practice": {
+      "type": "bool",
+      "name": "Show in practice",
+      "default": false
     }
   },
   "tags": ["enhancement", "utility"]

@@ -15,8 +15,8 @@ std::optional<DeathTrackerLevelData> DeathTracker::getLevelData(const std::strin
     auto data = res.unwrap();
     DeathTrackerLevelData finalResult;
 
-    if (data.contains("runs")) {
-        for (auto const &[run, count] : data["runs"]) {
+    if (data.contains("runs") && data["runs"].isObject()) {
+        for (auto const &[run, _] : data["runs"]) {
             int runFrom;
             int runTo;
 
@@ -41,7 +41,13 @@ std::optional<DeathTrackerMetadata> DeathTracker::getLevelMetadata(const std::st
     auto metadata = metadataRes.unwrap();
 
     if (metadata.contains("LinkedLevels") && metadata["LinkedLevels"].isArray()) {
-        auto linkedLevels = metadata["LinkedLevels"].asArray().unwrap();
+        auto linkedLevelsResult = metadata["LinkedLevels"].asArray();
+
+        if (!linkedLevelsResult.isOk())
+            return std::nullopt;
+
+        auto linkedLevels = linkedLevelsResult.unwrap();
+
         DeathTrackerMetadata result;
         for (const auto &value : linkedLevels) {
             if (auto id = value.asString()) {
@@ -54,7 +60,7 @@ std::optional<DeathTrackerMetadata> DeathTracker::getLevelMetadata(const std::st
     return std::nullopt;
 }
 
-std::optional<DeathTrackerLevelData> DeathTracker::getFullLevelData(const std::string &levelID) {
+DeathTrackerLevelData DeathTracker::getFullLevelData(const std::string &levelID) {
     std::vector<std::string> allLevelsIDs;
 
     if (auto metadata = getLevelMetadata(levelID)) {

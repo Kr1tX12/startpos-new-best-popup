@@ -1,3 +1,5 @@
+#pragma once
+
 #include "../../utils/index.hpp"
 #include <Geode/Geode.hpp>
 
@@ -15,5 +17,5 @@ namespace DeathTracker {
 std::filesystem::path getLevelPath(const std::string &levelID);
 std::optional<DeathTrackerLevelData> getLevelData(const std::string &levelID);
 std::optional<DeathTrackerMetadata> getLevelMetadata(const std::string &levelID);
-std::optional<DeathTrackerLevelData> getFullLevelData(const std::string &levelID);
+DeathTrackerLevelData getFullLevelData(const std::string &levelID);
 };
