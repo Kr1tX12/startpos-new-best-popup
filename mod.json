@@ -1,23 +1,29 @@
 {
-  "geode": "5.9.0",
+  "geode": "6.0.0",
   "gd": {
-    "win": "2.2081",
-    "android": "2.2081",
-    "mac": "2.2081",
-    "ios": "2.2081"
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
   },
   "id": "kr1tx.startpos-new-best-popup",
   "name": "Startpos New Best Popup",
-  "version": "v1.0.0",
+  "version": "v1.0.1",
   "developer": "kr1tx",
   "description": "Shows a NEW BEST popup from startposes",
   "links": {
     "source": "https://github.com/Kr1tX12/startpos-new-best-popup"
   },
   "dependencies": {
-    "geode.node-ids": ">=v1.23.3",
-    "cvolton.level-id-api": ">=2.0.0",
-    "elohmrow.death_tracker": ">=3.0.9"
+    "geode.node-ids": {
+        "version": ">=1.24.0-beta.1"
+    },
+    "cvolton.level-id-api": {
+        "version": ">=2.1.0"
+    },
+    "elohmrow.death_tracker": {
+        "version": ">=3.1.0"
+    }
   },
   "settings": {
     "mod-enabled": {

@@ -1,7 +1,7 @@
 #include "index.hpp"
 
-std::filesystem::path DeathTracker::getLevelPath(const std::string &levelID) {
-    return Mod::get()->getSaveDir().parent_path() / "elohmrow.death_tracker" / "levels" / levelID;
+asp::fs::Path DeathTracker::getLevelPath(const std::string &levelID) {
+    return Mod::get()->getSaveDir().parent().value() / "elohmrow.death_tracker" / "levels" / levelID;
 }
 
 std::optional<DeathTrackerLevelData> DeathTracker::getLevelData(const std::string &levelID) {
@@ -16,12 +16,37 @@ std::optional<DeathTrackerLevelData> DeathTracker::getLevelData(const std::strin
     DeathTrackerLevelData finalResult;
 
     if (data.contains("runs") && data["runs"].isObject()) {
-        for (auto const &[run, _] : data["runs"]) {
-            int runFrom;
-            int runTo;
 
-            if (std::sscanf(run.c_str(), "%d-%d", &runFrom, &runTo) == 2 && runTo > finalResult.bestRuns[runFrom]) {
-                finalResult.bestRuns[runFrom] = runTo;
+        auto const &runs = data["runs"];
+
+        if (runs.contains("entries") && runs["entries"].isArray()) {
+            // New death tracker
+            for (auto const &entry : runs["entries"]) {
+                if (!entry.isObject())
+                    continue;
+
+                auto startRes = entry["startUnits"].asInt();
+                auto endRes = entry["endUnits"].asInt();
+
+                if (!startRes.ok() || !endRes.ok())
+                    continue;
+
+                int runFrom = startRes.unwrap() / 1000000;
+                int runTo = endRes.unwrap() / 1000000;
+
+                if (runTo > finalResult.bestRuns[runFrom]) {
+                    finalResult.bestRuns[runFrom] = runTo;
+                }
+            }
+        } else {
+            // Old death tracker
+            for (auto const &[run, _] : runs) {
+                int runFrom;
+                int runTo;
+
+                if (std::sscanf(run.c_str(), "%d-%d", &runFrom, &runTo) == 2 && runTo > finalResult.bestRuns[runFrom]) {
+                    finalResult.bestRuns[runFrom] = runTo;
+                }
             }
         }
     }

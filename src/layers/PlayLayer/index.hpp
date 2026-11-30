@@ -16,6 +16,9 @@ class $modify(SNBPlayLayer, PlayLayer) {
         bool m_speedhackDetected = false;
         CCObject *m_lastDeathObject = nullptr;
 
+        bool m_isNewBestTo100 = false;
+        int m_newBestTo100From = 0;
+
         std::optional<std::chrono::steady_clock::time_point> speedhackCompare;
         std::deque<double> realTimeHistory;
         std::deque<double> gameTimeHistory;
@@ -27,7 +30,7 @@ class $modify(SNBPlayLayer, PlayLayer) {
     };
 
     static void onModify(auto &self);
-    bool init(GJGameLevel *level, bool useReplay, bool dontCreateObjects);
+    bool init(GJGameLevel *level, bool dontCreateObjects);
     void destroyPlayer(PlayerObject *player, GameObject *object);
     void resetLevel();
     void levelComplete();

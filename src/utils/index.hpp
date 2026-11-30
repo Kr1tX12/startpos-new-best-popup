@@ -2,7 +2,9 @@
 
 #include "../handlers/settings/index.hpp"
 #include <Geode/Geode.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <Geode/loader/Dispatch.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
+
 
 using namespace geode::prelude;
 

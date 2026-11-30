@@ -4,8 +4,8 @@ void SNBPlayLayer::onModify(auto &self) {
     (void)self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
 }
 
-bool SNBPlayLayer::init(GJGameLevel *level, bool useReplay, bool dontCreateObjects) {
-    if (!PlayLayer::init(level, useReplay, dontCreateObjects))
+bool SNBPlayLayer::init(GJGameLevel *level, bool dontCreateObjects) {
+    if (!PlayLayer::init(level, dontCreateObjects))
         return false;
 
     Settings::load();
@@ -15,6 +15,7 @@ bool SNBPlayLayer::init(GJGameLevel *level, bool useReplay, bool dontCreateObjec
     auto levelData = DeathTracker::getFullLevelData(Utils::getLevelID(this->m_level));
 
     m_fields->m_actualBestRuns = levelData.bestRuns;
+    m_fields->m_from = std::floor(Utils::getActualProgress(this));
 
     return true;
 };
@@ -40,6 +41,7 @@ void SNBPlayLayer::resetLevel() {
     m_fields->speedhackCompare = std::nullopt;
 
     m_fields->m_from = std::floor(Utils::getActualProgress(this));
+    m_fields->m_isNewBestTo100 = false;
 
     m_fields->m_noclipDetected = false;
     m_fields->m_speedhackDetected = false;
@@ -131,15 +133,23 @@ void SNBPlayLayer::destroyPlayer(PlayerObject *player, GameObject *object) {
 void SNBPlayLayer::levelComplete() {
     PlayLayer::levelComplete();
 
-    if (m_isPlatformer || !Settings::modEnabled || isCheating())
+    if (m_isPlatformer || !Settings::modEnabled || isCheating() || m_fields->m_from == 0 || (m_isPracticeMode && !Settings::showInPractice))
         return;
 
-    m_fields->m_actualBestRuns[m_fields->m_from] = 100;
-    // специальный попап добавить мб
+    int runLength = 100 - m_fields->m_from;
+
+    if (runLength < Settings::minimumRequired)
+        return;
+
+    if (m_fields->m_actualBestRuns[m_fields->m_from] < 100) {
+        m_fields->m_actualBestRuns[m_fields->m_from] = 100;
+        m_fields->m_isNewBestTo100 = true;
+        m_fields->m_newBestTo100From = m_fields->m_from;
+    }
 }
 
 bool SNBPlayLayer::isCheating() {
-    return m_fields->m_noclipDetected || m_fields->m_speedhackDetected || m_isIgnoreDamageEnabled || m_ignoreDamage;
+    return m_fields->m_noclipDetected || m_fields->m_speedhackDetected;
 }
 
 // скопировал с дез трекера чтобы всё совпадало
