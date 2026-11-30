@@ -11,7 +11,6 @@ bool SNBPlayLayer::init(GJGameLevel *level, bool dontCreateObjects) {
     auto levelData = DeathTracker::getFullLevelData(Utils::getLevelID(this->m_level));
 
     m_fields->m_actualBestRuns = levelData.bestRuns;
-    m_fields->m_from = std::floor(Utils::getActualProgress(this));
 
     return true;
 };
@@ -152,6 +151,7 @@ bool SNBPlayLayer::isCheating() {
 void SNBPlayLayer::startGame() {
     PlayLayer::startGame();
 
+    m_fields->m_from = std::floor(Utils::getActualProgress(this));
     m_fields->didGameStartThisFrame = true;
 }
 
