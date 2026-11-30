@@ -1,3 +1,5 @@
+#pragma once
+
 #include "../../handlers/death-tracker/index.hpp"
 #include "../../handlers/settings/index.hpp"
 #include "../../utils/index.hpp"

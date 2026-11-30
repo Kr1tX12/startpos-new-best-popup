@@ -2,7 +2,6 @@
 
 #include "../handlers/settings/index.hpp"
 #include <Geode/Geode.hpp>
-#include <Geode/loader/Dispatch.hpp>
 #include <cvolton.level-id-api/EditorIDs.hpp>
 
 
