@@ -1,9 +1,5 @@
 #include "index.hpp"
 
-void SNBPlayLayer::onModify(auto &self) {
-    (void)self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
-}
-
 bool SNBPlayLayer::init(GJGameLevel *level, bool dontCreateObjects) {
     if (!PlayLayer::init(level, dontCreateObjects))
         return false;

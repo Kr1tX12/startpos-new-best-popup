@@ -31,7 +31,9 @@ class $modify(SNBPlayLayer, PlayLayer) {
         bool didGameStartThisFrame = false;
     };
 
-    static void onModify(auto &self);
+    static void onModify(auto &self) {
+        (void)self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
+    }
     bool init(GJGameLevel *level, bool dontCreateObjects);
     void destroyPlayer(PlayerObject *player, GameObject *object);
     void resetLevel();
