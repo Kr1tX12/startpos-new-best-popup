@@ -12,11 +12,17 @@ void SNBEndLevelLayer::customSetup() {
     if (!playLayer || !playLayer->m_fields->m_isNewBestTo100)
         return;
 
-    auto endTitle = typeinfo_cast<CCSprite *>(this->getChildByID("main-layer")->getChildByID("level-complete-text"));
+    auto mainLayer = this->getChildByID("main-layer");
 
-    if (endTitle) {
-        if (auto frame = CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName("GJ_newBest_001.png")) {
-            endTitle->setDisplayFrame(frame);
-        }
+    if (!mainLayer)
+        return;
+
+    auto endTitle = typeinfo_cast<CCSprite *>(mainLayer->getChildByID("level-complete-text"));
+
+    if (!endTitle)
+        return;
+
+    if (auto frame = CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName("GJ_newBest_001.png")) {
+        endTitle->setDisplayFrame(frame);
     }
 }
