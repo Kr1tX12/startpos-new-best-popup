@@ -15,15 +15,26 @@ bool SNBPlayLayer::init(GJGameLevel *level, bool dontCreateObjects) {
     return true;
 };
 
+void SNBPlayLayer::delayedResetLevel() {
+    if (m_fields->m_waitingForDelay)
+        return;
+    PlayLayer::delayedResetLevel();
+}
 void SNBPlayLayer::delayedResetLevelReal() {
     m_fields->m_waitingForDelay = false;
     PlayLayer::delayedResetLevel();
 }
 
 void SNBPlayLayer::resetLevel() {
-    if (m_fields->m_waitingForDelay)
-        return;
+    if (m_fields->m_waitingForDelay) {
+        m_fields->m_waitingForDelay = false;
+    }
 
+    auto popup = this->getChildByID("startpos-new-best-popup"_spr);
+
+    if (popup) {
+        popup->removeFromParent();
+    }
     PlayLayer::resetLevel();
 
     if (m_isPlatformer || !Settings::modEnabled)

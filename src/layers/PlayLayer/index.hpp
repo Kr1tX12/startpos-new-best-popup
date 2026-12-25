@@ -38,6 +38,7 @@ class $modify(SNBPlayLayer, PlayLayer) {
     void destroyPlayer(PlayerObject *player, GameObject *object);
     void resetLevel();
     void levelComplete();
+    void delayedResetLevel();
     void delayedResetLevelReal();
     void startGame();
     bool isCheating();
