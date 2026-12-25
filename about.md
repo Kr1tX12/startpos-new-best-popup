@@ -1,6 +1,6 @@
 # Startpos New Best Popup
 
-Shows a <cy>**NEW BEST**</cy> popup from start positions
+Shows a **<cy>NEW BEST</c>** popup from start positions
 
 You must have [Death Tracker](mod:elohmrow.death_tracker) mod installed, this mod uses it
 
